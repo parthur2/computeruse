@@ -13,7 +13,7 @@
 | 可执行文件名 | `memoc_cu.exe`（Windows）/ `memoc_cu`（Linux） |
 | 版本 | 0.1.0 |
 | Rust | edition 2021，`rust-version = 1.97`，工具链锁定 `1.97.1` |
-| 平台 | Windows 为主（截图 / UIA / 隐藏桌面 / 剪贴板依赖 Win32），Linux 侧只保证能编译 |
+| 平台 | Windows 为主（截图 / UIA / 隐藏桌面 / 剪贴板依赖 Win32）。**Linux 侧未验证** —— 代码里有 `cfg(unix)` 分支、`assets/onnxruntime/` 也给了 `libonnxruntime.so` 的下载指向，但本仓的开发与测试都在 Windows 上做的，Linux 能不能跑通没有实测 |
 | 动作数 | **122**（`DesktopAction` 枚举，snake_case） |
 
 ---
@@ -251,7 +251,7 @@ JSONL，**一行一个步骤**；空行与 `//` 开头的行跳过。
 动作名即线上协议的 `action` 字段值（snake_case）。
 真值源是 `src/computeruse/automation/action.rs` 的 `DesktopAction` 枚举。
 
-### 屏幕与输入（11）
+### 屏幕与输入（12）
 
 `capture` `find` `find_all` `ocr_table` `click` `type` `key` `scroll` `drag` `move_mouse` `wait` `launch_app`
 
@@ -295,7 +295,7 @@ JSONL，**一行一个步骤**；空行与 `//` 开头的行跳过。
 - `isolation_sentinel_start` / `_stop` 起一个哨兵：按周期采样**用户桌面**，
   用「前台窗口 / 光标 / 窗口总数基线」把「无感」变成**可验证**的结论
 
-### Windows Sandbox 档（7）
+### Windows Sandbox 档（6）
 
 `sandbox_launch` `sandbox_hide` `sandbox_show` `sandbox_status` `sandbox_send` `sandbox_reset`
 
@@ -410,6 +410,15 @@ let result = cu::handle_invoke("r_c_use", serde_json::json!({"action": "capture"
 cargo test
 ```
 
+本机（Windows 11 + 桌面会话）实测 **303 个用例全过**：
+
+| 套件 | 用例数 | 结果 |
+|---|---|---|
+| `cargo test --lib`（各模块内联单测） | 279 | 全过 |
+| `cargo test --test cli_mode` | 10 | 全过 |
+| `cargo test --test hidden_desktop_isolation` | 11 | 全过 |
+| `cargo test --test hidden_desktop_isolation_reap_sentinel_cdp` | 3 | 全过 |
+
 测试分两层：
 
 - **单元测试** —— 大量 `#[cfg(test)] mod tests` 就在各模块源码里。
@@ -420,11 +429,16 @@ cargo test
     lib 单测里都是假的，所以必须真跑。
   - `hidden_desktop_isolation.rs` /
     `hidden_desktop_isolation_reap_sentinel_cdp.rs`：隐藏桌面真机验收 ——
-    在隐藏桌面上起记事本、`EnumDesktopWindows` 枚举到它、**用户桌面零变化**。
+    在隐藏桌面上起记事本、`EnumDesktopWindows` 枚举到它、**用户桌面零变化**；
+    还有残留清理的负向对照（清理绝不能吃掉别人的进程）、无感哨兵、CDP 拉起浏览器。
     判据刻意用「用户桌面基线比对」（前台 hwnd / 光标 / 窗口总数）而不是「看起来没弹窗」。
     两个文件都是 `#![cfg(target_os = "windows")]`。
 
-隐藏桌面相关用例会真的拉起窗口、写临时文件，**在无桌面会话的环境（CI 容器、部分远程会话）里会失败或跳过**。
+> 这两个隐藏桌面套件会真的拉起窗口、写临时文件，需要一个**有桌面会话的 Windows 环境**。
+> 在无会话的容器 / CI 里，相关用例会因找不到记事本或浏览器而**跳过**（helper 里叫
+> `notepad_or_skip` / `browser_or_skip`），不是判你错，但覆盖面会变小。
+>
+> 这也是本仓 **Windows 优先**的原因：核心能力（UIA、隐藏桌面、剪贴板、真实截图）都绑在 Win32 上。
 
 ### OCR 抽样对拍
 
