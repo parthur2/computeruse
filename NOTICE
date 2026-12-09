@@ -1,0 +1,13 @@
+computeruse (`cu`)
+Copyright 2026 parthur2
+
+本 crate 按 Apache License, Version 2.0 授权，许可全文见仓库根目录的 LICENSE 文件。
+
+【第三方组件】下列组件的著作权归各自作者所有，按其各自的许可条款使用。
+本 NOTICE 仅作归属说明，不修改任何第三方组件自身的许可：
+- crates.io 依赖（serde / serde_json / thiserror / ort / image / tokio / tokio-tungstenite /
+  reqwest / screenshots / enigo / portable-pty / ignore / grep-searcher / md-5 /
+  chrono / base64 / futures-util 等）：各 crate 自身的许可，版权声明与许可文本
+  随 crates.io 分发的源码提供
+- ONNX Runtime（仅给下载指向，不随本仓分发）：MIT
+- PP-OCRv3 OCR 模型（仅给下载指向，不随本仓分发）：Apache-2.0

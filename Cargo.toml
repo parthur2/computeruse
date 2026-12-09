@@ -7,6 +7,7 @@ edition = "2021"
 rust-version = "1.97"
 description = "桌面自动化 Sidecar：独立进程（NDJSON over stdio）+ 可作 lib 依赖的 Rust crate"
 publish = false
+license = "Apache-2.0"
 
 [[bin]]
 name = "memoc_cu"

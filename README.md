@@ -5,7 +5,7 @@
 > 也能当**库**被别的 Rust 项目直接依赖。
 
 [![Rust](https://img.shields.io/badge/rust-1.97.1-orange.svg)](https://www.rust-lang.org/)
-[![License](https://img.shields.io/badge/license-%E6%9A%82%E6%9C%AA%E9%99%84%E4%BB%A6-lightgrey.svg)](#许可)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 | | |
 |---|---|
@@ -520,11 +520,14 @@ cargo run --release --example ocr_dump -- crops  <图片> <裁剪输出目录>
 
 ## 许可
 
-**本仓库暂未附带开源许可证文件，默认保留所有权利。**
+本 crate 按 **[Apache License 2.0](LICENSE)** 授权 —— **免费、可商用**：可自由使用、修改、
+再分发，也可以当依赖嵌进闭源产品。Apache-2.0 只要求保留版权与许可声明、标注改动，
+没有 copyleft 传染，也没有商业使用限制。
 
-`Cargo.toml` 里 `publish = false`、也没有 `license` 字段 —— 也就是没有授权任何人
-使用、修改或再分发这份代码。若要使用或二次分发，请先联系作者明确授权；
-若要开源发布，请先补一个 LICENSE 文件并把 `license` 字段填上。
-
-代码里依赖的第三方组件各自有各自的许可，其中 OCR 相关资产的来源与许可见
-[`assets/onnxruntime/README.md`](assets/onnxruntime/README.md)。
+- 许可全文：[`LICENSE`](LICENSE)（Apache-2.0 官方原文）
+- 第三方归属：[`NOTICE`](NOTICE)
+- `Cargo.toml` 里 `license = "Apache-2.0"`。`publish = false` 只表示**不发到 crates.io**
+  （当依赖用请走 git 依赖：`cu = { git = "https://github.com/parthur2/computeruse.git" }`），
+  不影响授权本身
+- OCR 运行时与模型（ONNX Runtime / PP-OCRv3，**不入库**，只给下载指向）的来源与许可见
+  [`assets/onnxruntime/README.md`](assets/onnxruntime/README.md)
