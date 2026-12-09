@@ -1,0 +1,139 @@
+{
+  "schema": "computeruse/assets-manifest/v1",
+  "project": "parthur2/computeruse",
+  "policy": "本仓库不收录任何二进制与模型文件（见仓库根 .gitignore）。下列条目是「下载指向标记」：每个文件都给出公开可下载的来源地址、字节数与 SHA256，下载后按 install_path 放置即可。",
+  "verified_on": "2026-12-09",
+  "verification_note": "所有 URL 均以 HTTP HEAD 实测可访问且 Content-Length 与 bytes 一致；所有 SHA256 均由实际下载内容计算得出（不是从上游文档抄的）。",
+
+  "runtime": {
+    "name": "ONNX Runtime",
+    "purpose": "OCR 推理引擎。crate 以 load-dynamic 方式加载，不做编译期链接。",
+    "ort_crate_version": "=2.0.0-rc.15",
+    "ort_api_level": "api-31",
+    "release": "https://github.com/microsoft/onnxruntime/releases/tag/v1.31.1",
+    "windows": {
+      "archive": {
+        "name": "onnxruntime-win-x64-1.31.1.zip",
+        "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.31.1/onnxruntime-win-x64-1.31.1.zip",
+        "bytes": 82929944,
+        "sha256": "5869e26bb25314375f2d5ef1877e3ea06b1543d6c710e6e4a1ec2f7177ab4b2c",
+        "extract_root": "onnxruntime-win-x64-1.31.1"
+      },
+      "files": [
+        {
+          "name": "onnxruntime.dll",
+          "source_path": "lib/onnxruntime.dll",
+          "install_path": "<exeDir>/onnxruntime/onnxruntime.dll",
+          "bytes": 17253728,
+          "sha256": "cb2fa518b18356617f6f9f460c012501da2819ec7e5c1d80bd8f5de20492db0c",
+          "required": true
+        },
+        {
+          "name": "onnxruntime_providers_shared.dll",
+          "source_path": "lib/onnxruntime_providers_shared.dll",
+          "install_path": "<exeDir>/onnxruntime/onnxruntime_providers_shared.dll",
+          "bytes": 21816,
+          "sha256": "8cea20be64259950cda8643af0ed42c2a424400fc3bb9bb29f9a35cee6b3419f",
+          "required": false,
+          "note": "CPU 推理不需要（onnxruntime.dll 的导入表里没有它）；只有 CUDA / TensorRT 等 provider 才用得上。放着无妨。"
+        }
+      ],
+      "system_prerequisite": "需要安装 Microsoft Visual C++ 2015-2022 Redistributable x64（onnxruntime.dll 依赖 MSVCP140.dll / VCRUNTIME140.dll / VCRUNTIME140_1.dll）。"
+    },
+    "linux": {
+      "archive": {
+        "name": "onnxruntime-linux-x64-1.31.1.tgz",
+        "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.31.1/onnxruntime-linux-x64-1.31.1.tgz",
+        "bytes": 11413655,
+        "sha256": "c849e36a1ef3e22d4ff217b9d1ce4a3cf5b9467b975610913ae959ad5b16bdc9",
+        "extract_root": "onnxruntime-linux-x64-1.31.1"
+      },
+      "files": [
+        {
+          "name": "libonnxruntime.so",
+          "source_path": "lib/libonnxruntime.so",
+          "source_kind": "symlink",
+          "symlink_target": "libonnxruntime.so.1",
+          "install_path": "<exeDir>/onnxruntime/libonnxruntime.so",
+          "bytes": 0,
+          "sha256": null,
+          "required": true,
+          "note": "包里是符号链接：libonnxruntime.so → libonnxruntime.so.1 → libonnxruntime.so.1.31.1。解开后要保留链接关系（或把 .so.1.31.1 复制一份改名成 libonnxruntime.so），否则 dlopen 找不到。"
+        },
+        {
+          "name": "libonnxruntime.so.1.31.1",
+          "source_path": "lib/libonnxruntime.so.1.31.1",
+          "install_path": "<exeDir>/onnxruntime/libonnxruntime.so.1.31.1",
+          "bytes": 29345384,
+          "sha256": "a96f132e5eb5ca04e23a7d2fc1078fb95aa591e8d71d0f237702ece3a1e0f4ea",
+          "required": true
+        },
+        {
+          "name": "libonnxruntime_providers_shared.so",
+          "source_path": "lib/libonnxruntime_providers_shared.so",
+          "install_path": "<exeDir>/onnxruntime/libonnxruntime_providers_shared.so",
+          "bytes": 14632,
+          "sha256": "086ec1d5388f64153d9c63470d126693db9a182c8ce236d3a1119068471b8a0d",
+          "required": false
+        }
+      ]
+    },
+    "lookup_order": [
+      "$MEMOC_ORT_DLL（绝对路径，指向动态库文件本身）",
+      "<exeDir>/onnxruntime/<onnxruntime.dll|libonnxruntime.so>",
+      "<exeDir>/../onnxruntime/<onnxruntime.dll|libonnxruntime.so>",
+      "<exeDir>/<onnxruntime.dll|libonnxruntime.so>"
+    ],
+    "lookup_order_source": "src/computeruse/ocr/engine.rs（runtime_dll）"
+  },
+
+  "models": {
+    "name": "PP-OCRv3（中文检测 + 中文识别 + 方向分类）",
+    "purpose": "OCR 三件套。文件名是硬编码的，代码里直接按名字打开（src/computeruse/ocr/engine.rs）。",
+    "source_repo": "https://huggingface.co/SWHL/RapidOCR",
+    "source_repo_license": "apache-2.0（该仓库 README 标注）",
+    "model_dir_env": "MEMOC_ORT_MODELS",
+    "files": [
+      {
+        "name": "ch_PP-OCRv3_det_infer.onnx",
+        "role": "文本检测（DB）",
+        "url": "https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv3/ch_PP-OCRv3_det_infer.onnx",
+        "source_path": "PP-OCRv3/ch_PP-OCRv3_det_infer.onnx",
+        "install_path": "<exeDir>/onnxruntime/models/ch_PP-OCRv3_det_infer.onnx",
+        "bytes": 2432880,
+        "sha256": "3439588c030faea393a54515f51e983d8e155b19a2e8aba7891934c1cf0de526"
+      },
+      {
+        "name": "ch_PP-OCRv3_rec_infer.onnx",
+        "role": "文字识别（CTC，字典内嵌在模型 metadata 的 character 键里，6623 字）",
+        "url": "https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv3/ch_PP-OCRv3_rec_infer.onnx",
+        "source_path": "PP-OCRv3/ch_PP-OCRv3_rec_infer.onnx",
+        "install_path": "<exeDir>/onnxruntime/models/ch_PP-OCRv3_rec_infer.onnx",
+        "bytes": 10690752,
+        "sha256": "897a3ededb38fee0dae2c1ccee38241f37df202c9509e3abca02e9217c5ee615"
+      },
+      {
+        "name": "ch_ppocr_mobile_v2.0_cls_infer.onnx",
+        "role": "文字方向分类（0° / 180°）",
+        "url": "https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv1/ch_ppocr_mobile_v2.0_cls_infer.onnx",
+        "source_path": "PP-OCRv1/ch_ppocr_mobile_v2.0_cls_infer.onnx",
+        "install_path": "<exeDir>/onnxruntime/models/ch_ppocr_mobile_v2.0_cls_infer.onnx",
+        "bytes": 585532,
+        "sha256": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+      }
+    ],
+    "lookup_order": [
+      "$MEMOC_ORT_MODELS（目录）",
+      "<exeDir>/onnxruntime/models/",
+      "<exeDir>/../onnxruntime/models/"
+    ],
+    "lookup_order_source": "src/computeruse/ocr/engine.rs（model_dir）",
+    "alternative_source_note": "同一个 cls 模型在 PyPI 的 rapidocr_onnxruntime wheel 里也有一份逐字节相同的拷贝（sha256 e47acedf…）；det/rec 的 v3 版本只有上面这个 HuggingFace 源是校验通过的。PaddleOCR 官方只发布 .tar（Paddle 格式 inference.pdmodel/.pdiparams），不是 onnx，不能直接用。"
+  },
+
+  "verify": {
+    "windows": "Get-FileHash -Algorithm SHA256 <文件>",
+    "linux": "sha256sum <文件>",
+    "python": "python -c \"import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())\" <文件>"
+  }
+}

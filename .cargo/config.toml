@@ -1,0 +1,6 @@
+# 静态 CRT：memoc.exe 用 /MT 编译，Rust 侧同样静态链接 vcruntime，
+# memoc_cu.exe 才能在没有 VC++ 运行库的机器上直接跑。
+# 注意：cargo 的 rustflags 按「当前工作目录」发现 .cargo/config.toml，
+# 不按 --manifest-path —— 调用方要么 cd 进本目录，要么显式设 RUSTFLAGS。
+[build]
+rustflags = ["-C", "target-feature=+crt-static"]

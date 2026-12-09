@@ -1,0 +1,98 @@
+[workspace]
+
+[package]
+name = "cu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.97"
+description = "桌面自动化 Sidecar：独立进程（NDJSON over stdio）+ 可作 lib 依赖的 Rust crate"
+publish = false
+
+[[bin]]
+name = "memoc_cu"
+path = "src/main.rs"
+
+[lib]
+name = "cu"
+path = "src/lib.rs"
+
+[features]
+default = []
+
+[dependencies]
+# 序列化 / 异常
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+# OCR 引擎：ONNX Runtime 走 load-dynamic（随包分发 onnxruntime.dll，不做编译期链接）
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-31"] }
+# 图像解码/缩放
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+# 异步运行时 / 网络
+tokio = { version = "1", features = ["io-util", "process", "rt-multi-thread", "sync", "time", "net"] }
+tokio-tungstenite = "0.24"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+base64 = "0.22"
+
+# 实例标识：浏览器 profile 目录名 = md5(本地运行路径)
+md-5 = "0.10"
+
+# 桌面自动化（截图 / 输入模拟）
+screenshots = "0.8"
+enigo = { version = "0.6", features = ["serde"] }
+
+# 时间格式化（search 模块文件列表）
+chrono = "0.4"
+
+# 全文搜索（ripgrep 内核）
+encoding_rs = "0.8"
+chardetng = "0.1"
+ignore = "0.4"
+globset = "0.4"
+grep-searcher = "0.1"
+grep-regex = "0.1"
+grep-matcher = "0.1"
+fancy-regex = "0.19"
+
+# 终端 PTY
+portable-pty = "0.8"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_System_Ole",
+    "Win32_System_StationsAndDesktops",
+    "Win32_Storage_Xps",
+] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+# 集成测试要解 ScreenshotResult 的 base64 才能按像素判定（常规依赖不参与集成测试）
+base64 = "0.22"
+# CLI 集成测试要解 stdout 的 NDJSON 结果行（同上：常规依赖不参与集成测试）
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+strip = true

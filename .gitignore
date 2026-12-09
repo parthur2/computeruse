@@ -1,0 +1,23 @@
+# Rust 构建产物
+/target/
+
+# 二进制与模型：一律不入库。
+# 下载指向（来源地址 / 字节数 / SHA256 / 放置路径）见 assets/onnxruntime/manifest.json
+*.onnx
+*.dll
+*.so
+*.so.*
+*.exe
+*.lib
+*.a
+*.pdb
+*.dylib
+
+# 本地摆放 OCR 运行时与模型的目录
+/onnxruntime/
+/models/
+
+# 脚本 / 示例运行时产物
+/data/
+/ocr_crops/
+*.log
