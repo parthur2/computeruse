@@ -5,9 +5,13 @@ Copyright 2026 parthur2
 
 【第三方组件】下列组件的著作权归各自作者所有，按其各自的许可条款使用。
 本 NOTICE 仅作归属说明，不修改任何第三方组件自身的许可：
-- crates.io 依赖（serde / serde_json / thiserror / ort / image / tokio / tokio-tungstenite /
-  reqwest / screenshots / enigo / portable-pty / ignore / grep-searcher / md-5 /
-  chrono / base64 / futures-util 等）：各 crate 自身的许可，版权声明与许可文本
-  随 crates.io 分发的源码提供
+- ripgrep 生态 crate（grep-searcher / grep-regex / grep-matcher / ignore / globset）：
+  Unlicense OR MIT
+- encoding_rs： (Apache-2.0 OR MIT) AND BSD-3-Clause
+- chardetng：Apache-2.0 OR MIT
+- screenshots：Apache-2.0
+- fancy-regex / tokio / enigo / portable-pty / tokio-tungstenite：MIT
+- serde / serde_json / thiserror / ort / image / reqwest / md-5 / chrono / base64 /
+  futures-util / windows：MIT OR Apache-2.0
 - ONNX Runtime（仅给下载指向，不随本仓分发）：MIT
 - PP-OCRv3 OCR 模型（仅给下载指向，不随本仓分发）：Apache-2.0
